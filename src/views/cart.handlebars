@@ -1,0 +1,48 @@
+<h2>Tu Carrito</h2>
+
+<div style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+    {{#if cart.products.length}}
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="border-bottom: 2px solid #eee; text-align: left;">
+                    <th style="padding: 10px;">Producto</th>
+                    <th style="padding: 10px;">Cantidad</th>
+                    <th style="padding: 10px;">Precio</th>
+                    <th style="padding: 10px;">Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each cart.products}}
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 10px;"><strong>{{this.product.title}}</strong></td>
+                    <td style="padding: 10px;">{{this.quantity}}</td>
+                    <td style="padding: 10px;">${{this.product.price}}</td>
+                    <td style="padding: 10px;">
+                        <button onclick="removeFromCart('{{../cart._id}}', '{{this.product._id}}')" style="background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">Eliminar</button>
+                    </td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+        <div style="margin-top: 20px; text-align: right;">
+            <button onclick="clearCart('{{cart._id}}')" style="background: #6c757d; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer;">Vaciar Carrito</button>
+        </div>
+    {{else}}
+        <p>El carrito está vacío. ¡Andá a comprar algo rico!</p>
+        <a href="/products">Ver productos</a>
+    {{/if}}
+</div>
+
+<script>
+    function removeFromCart(cartId, productId) {
+        fetch(`/api/carts/${cartId}/products/${productId}`, { method: 'DELETE' })
+        .then(() => location.reload()); 
+    }
+
+    function clearCart(cartId) {
+        if(confirm("¿Seguro querés vaciar el carrito?")) {
+            fetch(`/api/carts/${cartId}`, { method: 'DELETE' })
+            .then(() => location.reload());
+        }
+    }
+</script>

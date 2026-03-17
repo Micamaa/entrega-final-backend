@@ -1,0 +1,68 @@
+<div style="max-width: 600px; margin: 40px auto; background: white; padding: 0; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 8px solid #002366; text-align: center; overflow: hidden;">
+    
+    <div style="width: 100%; height: 350px; background: #f0f0f0; display: flex; align-items: center; justify-content: center;">
+        {{#if product.thumbnails.length}}
+            <img src="{{product.thumbnails.[0]}}" 
+                 alt="{{product.title}}" 
+                 style="width: 100%; height: 100%; object-fit: cover;"
+                 onerror="this.src='/img/logo-lo-de-vivi.jpg'">
+        {{else}}
+            <img src="/img/logo-lo-de-vivi.jpg" 
+                 alt="Lo de Vivi" 
+                 style="width: 100%; height: 100%; object-fit: cover;">
+        {{/if}}
+    </div>
+
+    <div style="padding: 30px;">
+        <h2 style="color: #002366; font-size: 2.2rem; margin-bottom: 10px;">{{product.title}}</h2>
+        <p style="color: #666; font-size: 1.1rem; margin-bottom: 20px;">{{product.description}}</p>
+        
+        <div style="background: #f9f9f9; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+            <p style="font-size: 1.2rem;">Categoría: <span style="font-weight: bold; color: #002366;">{{product.category}}</span></p>
+            
+            <p style="font-size: 1.3rem;">Stock disponible: 
+                <span id="stock-{{product._id}}" style="font-weight: bold; color: #d9534f;">{{product.stock}}</span>
+            </p>
+            
+            <p style="font-size: 2.5rem; font-weight: bold; color: #27ae60; margin: 10px 0;">${{product.price}}</p>
+        </div>
+
+        <button onclick="addToCart('{{product._id}}')" style="background: #002366; color: white; border: none; padding: 15px 30px; width: 100%; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 1.2rem; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px;">
+            🛒 Agregar al Carrito
+        </button>
+
+        <div style="margin-top: 20px;">
+            <a href="/products" style="text-decoration: none; color: #002366; font-weight: bold; font-size: 1rem;">← Volver al menú de Lo de Vivi</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function addToCart(productId) {
+        const cartId = "69b889e91852fc9cc400d8ef"; 
+
+        fetch(`/api/carts/${cartId}/products/${productId}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === "success") {
+                const stockElement = document.getElementById(`stock-${productId}`);
+                if (stockElement) {
+                    let currentStock = parseInt(stockElement.innerText);
+                    if (currentStock > 0) {
+                        stockElement.innerText = currentStock - 1;
+                    }
+                }
+                alert("✅ ¡Agregado! El stock se actualizó correctamente.");
+            } else {
+                alert("❌ No se pudo agregar: " + data.message);
+            }
+        })
+        .catch(err => {
+            console.error("Error:", err);
+            alert("Error de conexión con el servidor.");
+        });
+    }
+</script>

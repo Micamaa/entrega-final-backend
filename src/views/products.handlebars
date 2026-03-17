@@ -1,0 +1,101 @@
+<nav style="margin-bottom: 20px; text-align: center; background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+    <form action="/products" method="GET" style="display: flex; justify-content: center; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <input type="text" name="query" placeholder="Buscar categoría (Pizza, Empanada...)" style="padding: 10px; border-radius: 6px; border: 1px solid #ddd; width: 280px;">
+        
+        <select name="sort" style="padding: 10px; border-radius: 6px; border: 1px solid #ddd; background: white;">
+            <option value="">Ordenar por precio</option>
+            <option value="asc">Más barato primero</option>
+            <option value="desc">Más caro primero</option>
+        </select>
+        
+        <button type="submit" style="background: #002366; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold;">
+            🔍 Filtrar
+        </button>
+    </form>
+</nav>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 25px;">
+    {{#each products}}
+    <div style="background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border-top: 6px solid #002366; display: flex; flex-direction: column; justify-content: space-between;">
+        
+        <div style="width: 100%; height: 180px; overflow: hidden; border-radius: 10px; margin-bottom: 15px; background: #f0f0f0; display: flex; align-items: center; justify-content: center;">
+            {{#if this.thumbnails.length}}
+                <img src="{{this.thumbnails.[0]}}" 
+                     alt="{{this.title}}" 
+                     style="width: 100%; height: 100%; object-fit: cover;"
+                     onerror="this.src='/img/logo-lo-de-vivi.jpg'">
+            {{else}}
+                <img src="/img/logo-lo-de-vivi.jpg" 
+                     alt="Lo de Vivi" 
+                     style="width: 100%; height: 100%; object-fit: cover;">
+            {{/if}}
+        </div>
+
+        <div>
+            <a href="/products/{{this._id}}" style="text-decoration: none;">
+                <h3 style="color: #002366; margin: 0 0 10px 0; font-size: 1.4rem;">{{this.title}}</h3>
+            </a>
+            <p style="color: #555; font-size: 0.95rem; line-height: 1.4; margin-bottom: 15px;">{{this.description}}</p>
+            
+            <p style="margin-bottom: 10px;">
+                <strong style="color: #333;">Categoría:</strong> 
+                <span style="background: #eef2f7; color: #002366; padding: 4px 10px; border-radius: 20px; font-size: 0.85rem; font-weight: bold;">{{this.category}}</span>
+            </p>
+            
+            <p style="font-size: 1.1rem; margin-bottom: 10px;">
+                Stock: <span id="stock-{{this._id}}" style="font-weight: 900; color: #d9534f;">{{this.stock}}</span>
+            </p>
+        </div>
+
+        <div>
+            <p style="font-size: 1.5rem; font-weight: bold; color: #27ae60; margin: 15px 0;">${{this.price}}</p>
+            
+            <button onclick="addToCart('{{this._id}}')" style="background: #002366; color: white; border: none; padding: 12px; width: 100%; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 1rem; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.2s;">
+                🛒 Agregar al Carrito
+            </button>
+        </div>
+    </div>
+    {{/each}}
+</div>
+
+<div style="margin-top: 40px; text-align: center; padding: 20px; background: white; border-radius: 10px;">
+    {{#if hasPrevPage}}
+        <a href="/products?page={{prevPage}}&limit=10" style="text-decoration: none; color: #002366; font-weight: bold; padding: 10px 15px; border: 2px solid #002366; border-radius: 6px;"> << Anterior </a>
+    {{/if}}
+    
+    <span style="margin: 0 25px; font-size: 1.2rem; font-weight: bold; color: #333;"> Página {{currentPage}} </span>
+
+    {{#if hasNextPage}}
+        <a href="/products?page={{nextPage}}&limit=10" style="text-decoration: none; color: #002366; font-weight: bold; padding: 10px 15px; border: 2px solid #002366; border-radius: 6px;"> Siguiente >> </a>
+    {{/if}}
+</div>
+
+<script>
+    function addToCart(productId) {
+        const cartId = "69b889e91852fc9cc400d8ef"; 
+
+        fetch(`/api/carts/${cartId}/products/${productId}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === "success") {
+                const stockElement = document.getElementById(`stock-${productId}`);
+                if (stockElement) {
+                    let currentStock = parseInt(stockElement.innerText);
+                    if (currentStock > 0) {
+                        stockElement.innerText = currentStock - 1;
+                    }
+                }
+                alert("✅ ¡Agregado! Ya lo tenés en tu carrito de Lo de Vivi.");
+            } else {
+                alert("❌ Error: " + data.message);
+            }
+        })
+        .catch(err => {
+            console.error("Error:", err);
+            alert("No se pudo conectar con el servidor.");
+        });
+    }
+</script>
